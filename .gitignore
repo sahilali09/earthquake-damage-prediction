@@ -1,0 +1,8 @@
+# Ignore heavy data files
+data/*.csv
+data/*.zip
+
+# Ignore heavy saved models
+models/*.pkl
+models/*.json
+models/*.txt
