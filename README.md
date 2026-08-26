@@ -1,37 +1,165 @@
-# 🏚️ Earthquake Building Damage Prediction (Gorkha Earthquake)
+# Earthquake Building Damage Prediction
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Machine Learning](https://img.shields.io/badge/Machine_Learning-XGBoost_%7C_LightGBM-orange)
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
+A machine-learning application that predicts earthquake building damage grades using the final XGBoost model from the audited project notebook.
 
-## 📌 Project Overview
-Following the devastating Gorkha Earthquake in Nepal, this project uses machine learning to predict the degree of structural damage to buildings. Using a dataset of over 260,000 buildings, the goal is to identify high-risk structural vulnerabilities and assist urban planners in resource allocation and retrofitting strategies.
+> **Demo:** Add the Streamlit Community Cloud URL here  
 
-## 💡 Key Policy Recommendations (Data-Driven Insights)
-![SHAP Feature Impact](plots/shap_summary.png)
-*Figure 1: SHAP Summary Plot revealing the local impact of features like geographic location, vulnerability index, and material quality on predicting Grade 3 (Total Destruction) damage.*
-By combining Exploratory Data Analysis (EDA) with model feature importance (via SHAP) and geographic ablation studies, this project yields the following actionable insights:
+## Project Overview
 
-1. **Prioritize Retrofitting by Material Score:** Mud-mortar buildings show significantly higher collapse rates. The model's engineered `material_quality_score` proves that replacing these with RC-engineered structures is the #1 protective factor.
-2. **Restrict Height in Vulnerable Zones:** A custom `vulnerability_index` (age × height × floors) revealed that cumulative structural risk is exponential. Non-engineered buildings in high-risk zones should be capped at 2 floors.
-3. **Mandatory Inspections for Older/Unrecorded Buildings:** Buildings over 30 years old, or those lacking official age records (imputed missing values), consistently rank as high-risk across all tree-based models.
-4. **Geographic Risk Zoning:** An ablation study revealed a ~16% drop in model performance when location data was removed, proving the model accurately captures local soil amplification and fault line proximity. These predictions can generate high-resolution pre-disaster risk maps.
+This project uses building structural, material, geographic, and usage characteristics to predict earthquake damage severity.
 
-## ⚙️ Technical Approach & Challenges Solved
-* **Handling Class Imbalance:** Grade 2 damage dominates (~57%). Implemented class weighting (`min_child_weight` in XGBoost and computed inverse-frequency weights in Deep Neural Networks) to ensure fair treatment of minority classes.
-* **Metric Optimization:** Optimized for **Micro-F1** (DrivenData competition standard) to handle the ordinal, imbalanced multiclass target.
-* **Feature Engineering:** Condensed sparse binary flags into aggregate counts (`total_secondary_uses`), handled high-cardinality geographic IDs natively using histogram-based tree splits, and imputed sentinel outlier values cleanly.
-* **Model Explainability:** Deployed **SHAP (SHapley Additive exPlanations)** to break open the "black box" of the XGBoost model, providing local, per-building explanations for predicted damage grades.
+The dataset contains **260,601 building records** and **38 original predictors**. The final pipeline engineers additional structural features, applies the fitted categorical preprocessing pipeline, and uses XGBoost for multiclass prediction.
 
-## 📊 Model Performance
-| Model | Micro-F1 Score | Notes |
-| :--- | :--- | :--- |
-| **XGBoost (Champion)** | ~0.72 | Handles missing values naturally; best balance of speed and F1. |
-| **LightGBM** | ~0.68 | Fastest training time; native high-cardinality handling. |
-| **Random Forest** | ~0.60 | Robust baseline ensemble. |
-| **Deep Neural Network** | ~0.57 | Custom Keras implementation with class weighting. |
+**Damage grades:**
 
-## 🛠️ How to Run
-1. Clone the repository.
-2. Ensure data files (`train_values.csv`, `train_labels.csv`) are placed in the `/data` folder.
-3. Run the main Jupyter Notebook: `earthquake_damage_model.ipynb`
+- **Grade 1:** Low damage
+- **Grade 2:** Medium damage
+- **Grade 3:** Almost complete destruction
+
+## Final Model
+
+The final selected model is **XGBoost**.
+
+| Metric | Score |
+|---|---:|
+| Accuracy | **0.7426** |
+| Micro-F1 | **0.7426** |
+| Macro-F1 | **0.6896** |
+
+The model was evaluated on the held-out test set.
+
+## Inference Pipeline
+
+```text
+User building characteristics
+            ↓
+Feature engineering
+            ↓
+44 engineered features
+            ↓
+Saved OneHotEncoder / ColumnTransformer
+            ↓
+74 encoded features
+            ↓
+Saved XGBoost model
+            ↓
+Predicted damage grade
+            ↓
+Class probabilities
+```
+
+The deployed application uses the same feature-engineering logic and fitted preprocessing pipeline used during model training.
+
+## Feature Engineering
+
+The final pipeline includes:
+
+- `age_is_missing`
+- `weak_material_count`
+- `strong_material_count`
+- `material_quality_score`
+- `total_secondary_uses`
+- `vulnerability_index`
+
+The age sentinel `995` is treated as missing and imputed using the training median of **15.0**.
+
+## Repository Structure
+
+```text
+earthquake-building-damage-prediction/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── models/
+│   ├── xgboost.json
+│   └── preprocessor.pkl
+│
+├── notebook/
+│   └── earthquake_damage_model.ipynb
+│
+└── tests/
+    ├── verify_artifacts.py
+    └── test_inference.py
+```
+
+## Running Locally
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd earthquake-building-damage-prediction
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Run the Streamlit application
+
+```bash
+streamlit run app.py
+```
+
+The application will open locally in your browser.
+
+## Verification
+
+The deployment artifacts have been verified for:
+
+- successful model loading;
+- successful preprocessing loading;
+- 44 engineered input features;
+- 74 encoded model features;
+- three output classes;
+- valid class probabilities;
+- standard inference;
+- age-unavailable inference using the training median.
+
+Run:
+
+```bash
+python tests/verify_artifacts.py
+python tests/test_inference.py
+```
+
+## Explainability
+
+The training notebook includes SHAP-based analysis of the XGBoost model.
+
+SHAP is used for **model analysis in the notebook** and is not required for the core Streamlit inference application.
+
+## Limitations
+
+This application is a machine-learning demonstration and should not be interpreted as an engineering inspection, structural-safety assessment, or causal analysis.
+
+Predicted probabilities are model outputs and are **not calibrated estimates of actual structural failure risk**.
+
+Geographic variables contribute predictive information, so model-derived structural interpretations should be treated cautiously.
+
+## Technologies
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- Streamlit
+- Joblib

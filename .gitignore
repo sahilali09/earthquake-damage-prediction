@@ -1,8 +1,39 @@
-# Ignore heavy data files
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+
+# Environment / secrets
+.env
+.env.*
+
+# Training data
 data/*.csv
 data/*.zip
+data/
+models/deep_nn_best.keras
+models/xgboost_model.pkl
+plots/
 
-# Ignore heavy saved models
-models/*.pkl
-models/*.json
-models/*.txt
+# Other trained model artifacts
+models/logistic_regression.pkl
+models/random_forest.pkl
+models/lightgbm_model.pkl
+models/lightgbm.txt
+models/*.keras
+models/*.h5
+
+# Temporary files / logs
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
