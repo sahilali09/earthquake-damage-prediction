@@ -2,7 +2,7 @@
 
 A machine-learning application that predicts earthquake building damage grades using the final XGBoost model from the audited project notebook.
 
-> **Demo:** Add the Streamlit Community Cloud URL here  
+> **Demo:** [(https://earthquake-damage-prediction.streamlit.app/)]  
 
 ## Project Overview
 
@@ -90,7 +90,7 @@ earthquake-building-damage-prediction/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/sahilali09/earthquake-damage-prediction.git
 cd earthquake-building-damage-prediction
 ```
 

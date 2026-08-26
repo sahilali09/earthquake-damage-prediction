@@ -192,7 +192,7 @@ with st.sidebar:
     if GITHUB_URL:
         st.link_button("GitHub Repository", GITHUB_URL)
     else:
-        st.caption("Add the GitHub repository URL before publishing.")
+        st.caption("https://github.com/sahilali09/earthquake-damage-prediction.git")
 
     st.caption(
         "Damage Grade 1 = low, 2 = medium, 3 = almost complete destruction."
